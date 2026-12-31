@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "standardtime"
+version = "0.1.0"
+description = "Show a date and time on a time zone's clock without daylight saving time"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Red Shale Labs" }]
+dependencies = [
+  'tzdata; sys_platform == "win32"',
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+standardtime = "standardtime.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/standardtime"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
