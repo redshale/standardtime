@@ -104,15 +104,15 @@ def test_preserves_instants():
 
 
 def test_cli_output(capsys):
-    main(["--tz", "America/New_York", "2026-07-01T14:00:00-04:00"])
+    main(["--longform", "--tz", "America/New_York", "2026-07-01T14:00:00-04:00"])
     assert capsys.readouterr().out == "2026-07-01T13:00:00-05:00\n"
-    main(["--tz", "Europe/Dublin", "2026-07-01T13:00:00Z"])
+    main(["--longform", "--tz", "Europe/Dublin", "2026-07-01T13:00:00Z"])
     assert capsys.readouterr().out == "2026-07-01T13:00:00+00:00\n"
 
 
 def test_cli_defaults_to_tz_environment(monkeypatch, capsys):
     monkeypatch.setenv("TZ", "America/New_York")
-    main(["2026-07-01T14:00:00"])
+    main(["--longform", "2026-07-01T14:00:00"])
     assert capsys.readouterr().out == "2026-07-01T13:00:00-05:00\n"
 
 
@@ -124,7 +124,7 @@ def test_cli_defaults_to_tz_environment(monkeypatch, capsys):
     ],
 )
 def test_cli_uses_fold_zero(capsys, value, expected):
-    main(["--tz", "America/New_York", value])
+    main(["--longform", "--tz", "America/New_York", value])
     assert capsys.readouterr().out == expected + "\n"
 
 
@@ -156,14 +156,14 @@ def test_cli_errors(monkeypatch, capsys, env, args):
 def test_cli_falls_back_to_system_zone(monkeypatch, capsys):
     monkeypatch.delenv("TZ", raising=False)
     monkeypatch.setattr(cli, "system_zone_name", lambda: "America/New_York")
-    main(["2026-07-01T14:00:00"])
+    main(["--longform", "2026-07-01T14:00:00"])
     assert capsys.readouterr().out == "2026-07-01T13:00:00-05:00\n"
 
 
 def test_cli_tz_environment_wins_over_system_zone(monkeypatch, capsys):
     monkeypatch.setenv("TZ", ":Europe/Dublin")
     monkeypatch.setattr(cli, "system_zone_name", lambda: "America/New_York")
-    main(["2026-07-01T13:00:00Z"])
+    main(["--longform", "2026-07-01T13:00:00Z"])
     assert capsys.readouterr().out == "2026-07-01T13:00:00+00:00\n"
 
 
@@ -185,3 +185,8 @@ def test_system_zone_name_regular_file(tmp_path):
     path = tmp_path / "localtime"
     path.write_bytes(b"TZif")
     assert cli.system_zone_name(str(path)) is None
+
+
+def test_cli_default_output_is_short(capsys):
+    main(["--tz", "America/New_York", "2026-07-01T14:05:09-04:00"])
+    assert capsys.readouterr().out == "13:05:09\n"

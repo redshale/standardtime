@@ -24,6 +24,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--tz", metavar="ZONE", help="IANA time zone (default: TZ, then the system zone from /etc/localtime)"
     )
+    parser.add_argument(
+        "--longform", action="store_true", help="print the full ISO 8601 timestamp with date and offset"
+    )
     parser.add_argument("time", nargs="?", metavar="ISO-DATETIME", help="ISO 8601 time (default: current time)")
     args = parser.parse_args(argv)
 
@@ -47,4 +50,4 @@ def main(argv: Sequence[str] | None = None) -> None:
         result = now_standard_time(now, zone)
     except (ValueError, OverflowError) as exc:
         parser.error(str(exc))
-    print(result.isoformat())
+    print(result.isoformat() if args.longform else result.strftime("%H:%M:%S"))
