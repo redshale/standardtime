@@ -39,7 +39,7 @@ TZ=Europe/Dublin standardtime 2026-07-01T13:00:00
 standardtime --tz America/New_York   # current time
 ```
 
-If `--tz` is omitted, the command uses the `TZ` environment variable, which must be an IANA time zone name. An input without an offset is interpreted as local time in the selected zone, using `fold=0`. A repeated local time therefore means the first occurrence. A nonexistent local time uses the offset from before the clock change. This is the only place where standardtime accepts a time without a zone. Invalid input exits with status 2.
+If `--tz` is omitted, the command uses the `TZ` environment variable, which must be an IANA time zone name. If `TZ` is not set, it uses the system zone that `/etc/localtime` links to, as on macOS and most Linux systems. With no arguments, it prints the current time in standard time. An input without an offset is interpreted as local time in the selected zone, using `fold=0`. A repeated local time therefore means the first occurrence. A nonexistent local time uses the offset from before the clock change. This is the only place where standardtime accepts a time without a zone. Invalid input exits with status 2.
 
 ## How the offset is chosen
 

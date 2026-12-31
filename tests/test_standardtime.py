@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from standardtime import now_standard_time, standard_offset
+from standardtime import cli, now_standard_time, standard_offset
 from standardtime.cli import main
 
 
@@ -140,6 +140,7 @@ def test_cli_uses_fold_zero(capsys, value, expected):
     ],
 )
 def test_cli_errors(monkeypatch, capsys, env, args):
+    monkeypatch.setattr(cli, "system_zone_name", lambda: None)
     if env is None:
         monkeypatch.delenv("TZ", raising=False)
     else:
@@ -150,3 +151,37 @@ def test_cli_errors(monkeypatch, capsys, env, args):
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err
+
+
+def test_cli_falls_back_to_system_zone(monkeypatch, capsys):
+    monkeypatch.delenv("TZ", raising=False)
+    monkeypatch.setattr(cli, "system_zone_name", lambda: "America/New_York")
+    main(["2026-07-01T14:00:00"])
+    assert capsys.readouterr().out == "2026-07-01T13:00:00-05:00\n"
+
+
+def test_cli_tz_environment_wins_over_system_zone(monkeypatch, capsys):
+    monkeypatch.setenv("TZ", ":Europe/Dublin")
+    monkeypatch.setattr(cli, "system_zone_name", lambda: "America/New_York")
+    main(["2026-07-01T13:00:00Z"])
+    assert capsys.readouterr().out == "2026-07-01T13:00:00+00:00\n"
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("/usr/share/zoneinfo/America/New_York", "America/New_York"),
+        ("/var/db/timezone/tz/2026a.1.0/zoneinfo/Europe/Dublin", "Europe/Dublin"),
+        ("/etc/some-copied-file", None),
+    ],
+)
+def test_system_zone_name(tmp_path, target, expected):
+    link = tmp_path / "localtime"
+    link.symlink_to(target)
+    assert cli.system_zone_name(str(link)) == expected
+
+
+def test_system_zone_name_regular_file(tmp_path):
+    path = tmp_path / "localtime"
+    path.write_bytes(b"TZif")
+    assert cli.system_zone_name(str(path)) is None
